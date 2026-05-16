@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DaVinci Resolve｜静止画パン・ズーム説明書</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1c1c1e;
+      color: #e0e0e0;
+      font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.7;
+      padding: 32px 16px 64px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #f5f5f5;
+      text-align: center;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+    }
+
+    /* 目次 */
+    .toc {
+      background: #2c2c2e;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 36px;
+    }
+    .toc-title { font-size: 0.8rem; color: #888; margin-bottom: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin: 4px 0; }
+    .toc a { color: #0a84ff; text-decoration: none; font-size: 0.92rem; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* セクション */
+    .section {
+      margin-bottom: 40px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #3a3a3c;
+    }
+    .step-num {
+      background: #0a84ff;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h2 { font-size: 1.15rem; color: #f5f5f5; }
+
+    /* ステップカード */
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .step {
+      background: #2c2c2e;
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .step-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .step-body {}
+    .step-body strong { color: #f5f5f5; display: block; margin-bottom: 4px; }
+    .step-body p { color: #aaa; font-size: 0.9rem; }
+
+    /* 操作パネル図 */
+    .panel-mock {
+      background: #3a3a3c;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+    .panel-mock .panel-title {
+      color: #888;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #4a4a4c;
+    }
+    .param-row:last-child { border-bottom: none; }
+    .param-name { color: #ccc; }
+    .param-val { color: #0a84ff; font-weight: 600; font-family: 'Courier New', monospace; }
+    .param-kf {
+      background: #0a84ff;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+
+    /* キーフレーム図 */
+    .kf-diagram {
+      background: #2c2c2e;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 12px 0;
+    }
+    .kf-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 10px;
+    }
+    .kf-label { width: 110px; font-size: 0.85rem; color: #aaa; flex-shrink: 0; }
+    .kf-bar {
+      flex: 1;
+      height: 6px;
+      background: #3a3a3c;
+      border-radius: 3px;
+      position: relative;
+    }
+    .kf-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0a84ff;
+    }
+    .kf-line {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 2px;
+      background: #0a84ff;
+      opacity: 0.5;
+    }
+    .kf-time { width: 80px; text-align: right; font-size: 0.78rem; color: #666; }
+
+    /* パターン表 */
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .pattern-card {
+      background: #2c2c2e;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .pattern-name { color: #f5f5f5; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    .pattern-desc { color: #888; font-size: 0.82rem; line-height: 1.5; }
+    .pattern-val { color: #0a84ff; font-size: 0.8rem; font-family: 'Courier New', monospace; margin-top: 6px; }
+
+    /* 注意・ポイント */
+    .note {
+      background: #2c2c2e;
+      border-left: 3px solid #ff9f0a;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: #ccc;
+    }
+    .note strong { color: #ff9f0a; }
+    .tip {
+      background: #1a3a1a;
+      border-left: 3px solid #30d158;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.88rem;
+      color: #ccc;
+    }
+    .tip strong { color: #30d158; }
+
+    /* 書き出し設定 */
+    .export-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 12px;
+    }
+    .export-table th {
+      background: #3a3a3c;
+      color: #aaa;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 500;
+    }
+    .export-table td {
+      background: #2c2c2e;
+      color: #e0e0e0;
+      padding: 8px 12px;
+      border-bottom: 1px solid #3a3a3c;
+    }
+    .export-table td:first-child { color: #aaa; }
+    .export-table .val { color: #0a84ff; font-family: 'Courier New', monospace; }
+
+    @media (max-width: 560px) {
+      .pattern-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>🎬 静止画でパン・ズーム動画を作る</h1>
+  <p class="subtitle">DaVinci Resolve｜Ken Burns エフェクト 手順書</p>
+  <p style="text-align:center; margin-bottom:28px;">
+    <a href="https://www.blackmagicdesign.com/jp/products/davinciresolve"
+       target="_blank"
+       style="color:#0a84ff; font-size:0.88rem; text-decoration:none;">
+      ⬇ DaVinci Resolve 無料ダウンロードページ（公式）
+    </a>
+  </p>
+
+  <!-- 目次 -->
+  <div class="toc">
+    <div class="toc-title">目次</div>
+    <ol>
+      <li><a href="#step1">プロジェクトを新規作成する</a></li>
+      <li><a href="#step2">素材（静止画）を読み込む</a></li>
+      <li><a href="#step3">タイムラインに並べる</a></li>
+      <li><a href="#step4">パン・ズームを設定する（キーフレーム）</a></li>
+      <li><a href="#step5">動きのパターン一覧</a></li>
+      <li><a href="#step6">タイトル（テキスト）を入れる</a></li>
+      <li><a href="#step7">音楽を追加する</a></li>
+      <li><a href="#step8">書き出す</a></li>
+      <li><a href="#tips">画質を落とさないためのポイント</a></li>
+    </ol>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="section" id="step1">
+    <div class="section-header">
+      <div class="step-num">1</div>
+      <h2>プロジェクトを新規作成する</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">🖱️</div>
+        <div class="step-body">
+          <strong>「新規プロジェクト」をクリック</strong>
+          <p>DaVinci Resolve を起動し、プロジェクトマネージャー画面の右下「新規プロジェクト」をクリック。名前を入力して「作成」。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">⚙️</div>
+        <div class="step-body">
+          <strong>解像度を設定する</strong>
+          <p>メニュー「ファイル」→「プロジェクト設定」→「マスター設定」を開き、タイムライン解像度を選ぶ。</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel-mock" style="margin-top:14px;">
+      <div class="panel-title">タイムライン解像度の選び方</div>
+      <div class="param-row"><span class="param-name">YouTube・SNS向け</span><span class="param-val">1920 × 1080（FHD）</span></div>
+      <div class="param-row"><span class="param-name">高品質・4K納品</span><span class="param-val">3840 × 2160（4K）</span></div>
+      <div class="param-row"><span class="param-name">フレームレート</span><span class="param-val">29.97fps または 30fps</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="section" id="step2">
+    <div class="section-header">
+      <div class="step-num">2</div>
+      <h2>素材（静止画）を読み込む</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📂</div>
+        <div class="step-body">
+          <strong>メディアプールに画像をドロップ</strong>
+          <p>画面左上の「メディアプール」エリアに、JPEGやPNGファイルをドラッグ＆ドロップで読み込む。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🕒</div>
+        <div class="step-body">
+          <strong>静止画の表示時間を設定する（重要）</strong>
+          <p>メニュー「DaVinci Resolve」→「環境設定」→「ユーザー」→「編集」→「静止画のデフォルト長」で1枚あたりの秒数を指定。目安は5〜8秒。</p>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><strong>💡 ポイント：</strong>読み込み前に秒数を設定しておくと、タイムラインに並べたときに自動で指定秒数になる。後から変更も可能。</div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="section" id="step3">
+    <div class="section-header">
+      <div class="step-num">3</div>
+      <h2>タイムラインに並べる</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📋</div>
+        <div class="step-body">
+          <strong>メディアプールから「カット」または「エディット」ページへ</strong>
+          <p>画面下部のアイコンで「エディット」ページを開く。メディアプールから画像を選んでタイムラインにドラッグ＆ドロップ。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔢</div>
+        <div class="step-body">
+          <strong>複数枚を順番に並べる</strong>
+          <p>メディアプールで複数ファイルを選択（Shift+クリック or Cmd+クリック）し、まとめてタイムラインにドロップすると順番通りに並ぶ。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="section" id="step4">
+    <div class="section-header">
+      <div class="step-num">4</div>
+      <h2>パン・ズームを設定する（キーフレーム）</h2>
+    </div>
+    <p style="color:#aaa; font-size:0.9rem; margin-bottom:14px;">「インスペクタ」パネルでズームと位置にキーフレームを打つことで、動きをつける。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">🖱️</div>
+        <div class="step-body">
+          <strong>クリップを選択してインスペクタを開く</strong>
+          <p>タイムラインの画像クリップをクリックして選択。画面右上の「インスペクタ」ボタンをクリックして開く。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">◆</div>
+        <div class="step-body">
+          <strong>クリップの「最初のフレーム」に移動する</strong>
+          <p>再生ヘッドをクリップの先頭に置く（クリップをクリックして I キーでイン点に移動）。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔑</div>
+        <div class="step-body">
+          <strong>「開始位置」のキーフレームを打つ</strong>
+          <p>インスペクタの「ズーム」と「位置」の右側にある ◆ アイコンをクリックしてキーフレームを追加。開始時のズーム・位置を設定する。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-mock">
+      <div class="panel-title">インスペクタ（開始フレームの設定例：ズームイン）</div>
+      <div class="param-row"><span class="param-name">ズーム X</span><span class="param-val">1.000</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">ズーム Y</span><span class="param-val">1.000</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">位置 X</span><span class="param-val">0.000</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">位置 Y</span><span class="param-val">0.000</span><span class="param-kf">◆ KF</span></div>
+    </div>
+
+    <div class="steps" style="margin-top:12px;">
+      <div class="step">
+        <div class="step-icon">⏩</div>
+        <div class="step-body">
+          <strong>クリップの「最後のフレーム」に移動する</strong>
+          <p>再生ヘッドをクリップの末尾に移動（O キーでアウト点に移動）。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔑</div>
+        <div class="step-body">
+          <strong>「終了位置」のキーフレームを打つ</strong>
+          <p>ズームや位置の値を変更する。値を変えると自動でキーフレームが追加される。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-mock">
+      <div class="panel-title">インスペクタ（終了フレームの設定例：ズームイン）</div>
+      <div class="param-row"><span class="param-name">ズーム X</span><span class="param-val">1.300</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">ズーム Y</span><span class="param-val">1.300</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">位置 X</span><span class="param-val">0.000</span><span class="param-kf">◆ KF</span></div>
+      <div class="param-row"><span class="param-name">位置 Y</span><span class="param-val">0.000</span><span class="param-kf">◆ KF</span></div>
+    </div>
+
+    <div class="note"><strong>⚠️ 注意：</strong>ズーム X と Y は必ず同じ値にすること。バラバラにすると画像が縦か横に伸びてしまう。</div>
+
+    <div class="steps" style="margin-top:12px;">
+      <div class="step">
+        <div class="step-icon">📋</div>
+        <div class="step-body">
+          <strong>設定をまとめて全画像にコピーする</strong>
+          <p>1枚に動きの設定が終わったら、同じ設定を他の画像にまとめて貼り付けできる。毎回一から設定する必要がなくなるので、枚数が多いときに便利。</p>
+          <p style="margin-top:8px; color:#aaa;">
+            ① 設定済みのクリップを選択して <strong style="color:#e0e0e0;">⌘C（コピー）</strong><br>
+            ② タイムライン上のすべての画像を選択（<strong style="color:#e0e0e0;">⌘ + A</strong>）<br>
+            ③ 右クリック → <strong style="color:#e0e0e0;">「属性をペースト...」（または ⌥V）</strong><br>
+            ④ 表示された画面で「ズーム」「位置」にチェックを入れて <strong style="color:#e0e0e0;">OK</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><strong>💡 ポイント：</strong>ペースト後、各クリップで動きの方向だけ少し変えると単調にならない。ズームの値はそのままでも、位置 X の方向を「右→左」「左→右」と交互にするだけで変化がつく。</div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="section" id="step5">
+    <div class="section-header">
+      <div class="step-num">5</div>
+      <h2>動きのパターン一覧</h2>
+    </div>
+    <p style="color:#aaa; font-size:0.9rem; margin-bottom:4px;">開始→終了の値を変えるだけで様々な動きが作れる。</p>
+    <div class="pattern-grid">
+      <div class="pattern-card">
+        <div class="pattern-name">🔍 ズームイン</div>
+        <div class="pattern-desc">画像に引き寄せる。被写体を強調したいときに。</div>
+        <div class="pattern-val">ズーム: 1.0 → 1.3<br>位置: 変えない</div>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-name">🔎 ズームアウト</div>
+        <div class="pattern-desc">引いて全体を見せる。風景写真に効果的。</div>
+        <div class="pattern-val">ズーム: 1.3 → 1.0<br>位置: 変えない</div>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-name">➡️ パン（右へ）</div>
+        <div class="pattern-desc">右方向にゆっくりスライド。横長の写真向き。</div>
+        <div class="pattern-val">ズーム: 1.2 固定<br>位置X: -0.1 → 0.1</div>
+      </div>
+      <div class="pattern-card">
+        <div class="pattern-name">↗️ ズーム＋パン</div>
+        <div class="pattern-desc">拡大しながら移動。最もダイナミックな動き。</div>
+        <div class="pattern-val">ズーム: 1.0 → 1.3<br>位置X: 0 → 0.1</div>
+      </div>
+    </div>
+    <div class="tip" style="margin-top:14px;"><strong>💡 ポイント：</strong>ズームの値は 1.1〜1.4 くらいが自然。1.5 以上にすると動きが速すぎてくどく見える。</div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="section" id="step6">
+    <div class="section-header">
+      <div class="step-num">6</div>
+      <h2>タイトル（テキスト）を入れる</h2>
+    </div>
+    <p style="color:#aaa; font-size:0.9rem; margin-bottom:14px;">エフェクトパネルの「タイトル」から好きなスタイルを選んで、タイムラインに追加する。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">🎨</div>
+        <div class="step-body">
+          <strong>エフェクトパネルを開く</strong>
+          <p>画面左上の「エフェクト」ボタンをクリック。左側にエフェクト一覧が表示される。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔤</div>
+        <div class="step-body">
+          <strong>「タイトル」からスタイルを選ぶ</strong>
+          <p>エフェクト一覧の「タイトル」を開くと、種類が表示される。用途に合わせて選ぶ。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-mock" style="margin-top:14px;">
+      <div class="panel-title">タイトルの種類</div>
+      <div class="param-row">
+        <span class="param-name">テキスト+</span>
+        <span style="color:#aaa; font-size:0.85rem;">シンプルなテキスト。フォント・色・サイズを自由に変えられる。迷ったらこれ</span>
+      </div>
+      <div class="param-row">
+        <span class="param-name">Fusion タイトル</span>
+        <span style="color:#aaa; font-size:0.85rem;">アニメーション付きのおしゃれなタイトル。種類が豊富</span>
+      </div>
+    </div>
+
+    <div class="steps" style="margin-top:12px;">
+      <div class="step">
+        <div class="step-icon">🖱️</div>
+        <div class="step-body">
+          <strong>タイムラインにドラッグする</strong>
+          <p>選んだタイトルを、画像クリップの<strong style="color:#e0e0e0;">上のトラック</strong>にドラッグ＆ドロップ。表示させたい位置・長さに調整する。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">✏️</div>
+        <div class="step-body">
+          <strong>文字を入力する</strong>
+          <p>タイムライン上のタイトルクリップをクリックして選択 → 右側の<strong style="color:#e0e0e0;">インスペクタ</strong>でテキスト内容・フォント・色・サイズを変更する。</p>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><strong>💡 ポイント：</strong>「テキスト+」は迷ったら最初に選ぶのがおすすめ。シンプルで使いやすく、フォントや色も自由に変えられる。Fusionタイトルはアニメーションが最初からついているので、派手に見せたいときに便利。</div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="section" id="step7">
+    <div class="section-header">
+      <div class="step-num">7</div>
+      <h2>音楽を追加する</h2>
+    </div>
+    <p style="color:#aaa; font-size:0.9rem; margin-bottom:14px;">BGMをメディアプールに読み込んで、タイムラインに配置する。長さを映像に合わせて調整する。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">🎵</div>
+        <div class="step-body">
+          <strong>音楽ファイルをメディアプールに読み込む</strong>
+          <p>MP3・WAVなどの音楽ファイルを、メディアプールにドラッグ＆ドロップで読み込む。画像と同じ場所に入れてOK。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🖱️</div>
+        <div class="step-body">
+          <strong>タイムラインの一番下にドラッグする</strong>
+          <p>メディアプールの音楽ファイルを、タイムラインの<strong style="color:#e0e0e0;">映像より下のトラック</strong>にドラッグ＆ドロップ。音楽トラックが自動で追加される。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">✂️</div>
+        <div class="step-body">
+          <strong>音楽の長さを映像に合わせてカットする</strong>
+          <p>音楽クリップの右端を左にドラッグすると短くできる。映像の最後のフレームに合わせて長さを調整する。</p>
+        </div>
+      </div>
+    </div>
+    <div class="tip"><strong>💡 ポイント：</strong>音楽がブツっと切れないように、クリップの右端を右クリック→「フェードを追加」でフェードアウトをかけると自然に終わる。</div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="section" id="step8">
+    <div class="section-header">
+      <div class="step-num">8</div>
+      <h2>書き出す</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📤</div>
+        <div class="step-body">
+          <strong>「デリバー」ページを開く</strong>
+          <p>画面下部の ロケット 🚀 アイコン（デリバー）をクリック。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">⚙️</div>
+        <div class="step-body">
+          <strong>書き出し設定を選ぶ</strong>
+          <p>左側のパネルでフォーマットを選択。「レンダーキューに追加」→「すべてレンダー」で書き出し開始。</p>
+        </div>
+      </div>
+    </div>
+    <table class="export-table">
+      <tr><th>項目</th><th>YouTube・SNS向け</th><th>高品質保存</th></tr>
+      <tr><td>フォーマット</td><td class="val">MP4</td><td class="val">MP4 または MOV</td></tr>
+      <tr><td>コーデック</td><td class="val">H.264</td><td class="val">H.265</td></tr>
+      <tr><td>解像度</td><td class="val">1920×1080</td><td class="val">3840×2160</td></tr>
+      <tr><td>品質</td><td class="val">自動（Automatic）</td><td class="val">最高品質（Best）</td></tr>
+    </table>
+  </div>
+
+  <!-- TIPS -->
+  <div class="section" id="tips">
+    <div class="section-header">
+      <div class="step-num" style="background:#30d158">💡</div>
+      <h2>画質を落とさないためのポイント</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">📐</div>
+        <div class="step-body">
+          <strong>素材画像は出力サイズより大きくする</strong>
+          <p>ズームすると画像が拡大されるため、元画像が小さいと粗くなる。FHD出力なら最低 3840px 以上、4K出力・パン&ズームなら 6000px 以上が目安。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔗</div>
+        <div class="step-body">
+          <strong>ズーム X と Y は必ずリンクさせる</strong>
+          <p>インスペクタの鎖マークが繋がっているか確認。外れていると縦横比が崩れる。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🎯</div>
+        <div class="step-body">
+          <strong>「イーズイン・アウト」で動きを自然にする</strong>
+          <p>キーフレームを右クリック→「イーズイン」「イーズアウト」を設定すると、動きの開始と終わりがゆっくりになり自然に見える。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-icon">🔄</div>
+        <div class="step-body">
+          <strong>同じ動きをコピーして使い回す</strong>
+          <p>設定済みのクリップを右クリック→「クリップ属性のコピー」→ 別のクリップに「クリップ属性のペースト」でキーフレームを使い回せる。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
